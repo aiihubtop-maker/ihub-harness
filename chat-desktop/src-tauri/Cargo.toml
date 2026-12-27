@@ -1,0 +1,44 @@
+[package]
+name = "chat-desktop"
+version = "0.1.5"
+edition = "2021"
+
+[lib]
+name = "chat_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "unstable"] }
+tauri-plugin-notification = "2"
+tauri-plugin-global-shortcut = "2"
+# 单实例：第二次启动唤出已有窗口，避免多开抢全局快捷键
+tauri-plugin-single-instance = "2"
+# 应用更新：检查/签名校验/安装与重启
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+globset = "0.4"
+
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+# MCP 远程 HTTP 传输（rustls + 系统证书校验）与工具 revision 摘要
+ureq = { version = "3", features = ["platform-verifier"] }
+url = "2"
+sha2 = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_JobObjects",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }

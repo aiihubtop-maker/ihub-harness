@@ -1,0 +1,9 @@
+﻿# dialog-manager · local 环境覆盖配置（只写与 config.yaml 不同的项）
+# 加载优先级：环境变量 > 本文件 > config.yaml（ConfigCenter 已下线，仅本地加载）
+
+app:
+  env: local
+  allow_internal_bypass_local: true
+log:
+  level: debug
+  format: text

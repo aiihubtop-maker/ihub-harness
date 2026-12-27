@@ -1,0 +1,5 @@
+# Rust 编译产物（Tauri 侧可达数 GB，随 cargo 重建，可随时删除）
+src-tauri/target/
+
+# Tauri 编译期自动生成的 schema（每次 cargo build 重写，无需入库）
+src-tauri/gen/schemas/

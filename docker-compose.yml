@@ -1,0 +1,121 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ihub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ihub_dev_password}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-postgres.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./dialog-manager/migrations:/migrations/dialog:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ihub} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  dialog-manager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dialog-manager
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ihub}:${POSTGRES_PASSWORD:-ihub_dev_password}@postgres:5432/ihub_dialog?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      INTERNAL_TOKEN_SECRET: ${INTERNAL_TOKEN_SECRET:-ihub-dev-internal-secret-change-me}
+      MODEL_KEY_SECRET: ${MODEL_KEY_SECRET:-ihub-dev-model-key-secret-change-me}
+      METASO_API_KEY: ${METASO_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8103:8103"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: gateway
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      GATEWAY_ADDR: ":8101"
+      AUTH_INTERNAL_ADDR: ":8112"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ihub}:${POSTGRES_PASSWORD:-ihub_dev_password}@postgres:5432/ihub_auth?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      INTERNAL_TOKEN_SECRET: ${INTERNAL_TOKEN_SECRET:-ihub-dev-internal-secret-change-me}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      dialog-manager:
+        condition: service_started
+    ports:
+      - "8101:8101"
+      - "127.0.0.1:8112:8112"
+
+  streamer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: streamer
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      STREAMER_ADDR: ":8102"
+      REDIS_URL: redis://redis:6379/0
+      INTERNAL_TOKEN_SECRET: ${INTERNAL_TOKEN_SECRET:-ihub-dev-internal-secret-change-me}
+      STREAM_TICKET_SECRET: ${STREAM_TICKET_SECRET:-ihub-dev-stream-ticket-secret-change-me}
+    depends_on:
+      redis:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+    ports:
+      - "8102:8102"
+
+  chat-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: chat-web
+    restart: unless-stopped
+    depends_on:
+      - gateway
+      - streamer
+    ports:
+      - "8080:80"
+
+  admin-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: admin-web
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "127.0.0.1:8081:80"
+
+volumes:
+  pgdata:
+  redisdata:

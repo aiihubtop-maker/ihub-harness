@@ -1,0 +1,25 @@
+﻿# dialog-manager · 默认配置（优先级最低，各环境 config.{env}.yaml 覆盖同名项）
+# 只放非敏感通用默认值；密钥只走环境变量
+
+app:
+  name: dialog-manager
+dependencies:
+  redis_url: ${REDIS_URL}
+  postgres_dsn: ${DATABASE_URL}
+server:
+  addr: :8103
+log:
+  level: info
+  format: json
+dialog:
+  history_window: 60
+  session_ttl_minutes: 1440
+  background_max_concurrency: 4
+  execution_deadline_ms: 100000
+# 进程内 Agent 执行器超时策略。
+platform:
+  default_timeout_ms: 75000
+  background_timeout_ms: 600000
+security:
+  # 用户自定义模型 API Key 对称加密密钥（AES-256-GCM），请在各环境 config.{env}.yaml 中配置，勿与内部令牌混用
+  model_key_secret: ""

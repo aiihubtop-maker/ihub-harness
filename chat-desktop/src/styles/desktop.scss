@@ -1,0 +1,86 @@
+// ------------------------------------------------------------------
+// 桌面端结构层：窗口控制浮层与窗口内布局。
+// 颜色/圆角/字号一律走 index.css 的设计令牌，这里只管尺寸与窗口行为。
+// ------------------------------------------------------------------
+
+// 桌面外壳：窗口控制（浮层，不占高度）+ 内容区（占满窗口高度）
+.ihub-desktop {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--background);
+
+  // 桌面窗口比浏览器视口宽：正文列放宽，侧栏保持可读宽度。
+  // 窗口最小宽度（见 tauri.conf.json）大于 860px，侧栏不会退化为移动端抽屉。
+  --shell-sidebar-width: 17rem;
+  --message-max-width: 56rem;
+}
+
+.ihub-desktop__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+
+  > * {
+    flex: 1;
+    min-height: 0;
+  }
+
+  // 内部外壳与登录页按容器高度铺满，而不是按视口高度
+  .ihub-shell {
+    height: 100%;
+  }
+
+  .min-h-dvh {
+    min-height: 100%;
+  }
+}
+
+// 窗口控制：浮在应用顶部右侧，不占布局高度（Windows/Linux 无边框窗口的自绘控制）
+.ihub-window-controls {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  height: 3.5rem; // 与应用头部 h-14 对齐
+  pointer-events: none; // 只有按钮可点，避免遮挡头部内容
+}
+
+.ihub-window-controls__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  pointer-events: auto;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background: color-mix(in oklch, var(--foreground) 8%, transparent);
+    color: var(--foreground);
+  }
+
+  &.is-close:hover {
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+// 主区头部右侧留给窗口控制按钮，避免与「刷新/重连」等操作按钮重叠
+.ihub-desktop--window-controls .ihub-shell__main > header {
+  padding-right: 8.75rem; // 3 × 2.75rem + 0.5rem
+}

@@ -1,0 +1,29 @@
+# gateway · 默认配置（优先级最低，各环境 config.{env}.yaml 覆盖同名项）
+# 只放非敏感通用默认值；密钥只走环境变量
+
+app:
+  name: gateway
+server:
+  addr: :8101
+log:
+  level: info
+  format: json
+auth:
+  enabled: true
+  cache_ttl_seconds: 60
+  # 内网 listener（管理接口 /internal/* /auth 管理台静态资源），默认仅绑定回环
+  internal_addr: 127.0.0.1:8112
+timeout:
+  gateway_ms: 120000
+  dm_ms: 100000
+  auth_ms: 15000
+ratelimit:
+  rps: 20
+  burst: 40
+# 合并自原 auth 服务的存储依赖：未配置 DATABASE_URL 时降级 SQLite（data/auth.{env}.db）
+dependencies:
+  redis_url: ${REDIS_URL}
+  postgres_dsn: ${DATABASE_URL}
+  sqlite_path: ""
+upstreams:
+  dialog_manager: http://127.0.0.1:8103

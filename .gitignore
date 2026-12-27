@@ -1,0 +1,53 @@
+# Go
+bin/
+*.exe
+*.test
+*.out
+coverage.out
+vendor/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.next/
+
+# IDE / 系统
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 日志与临时
+*.log
+tmp/
+temp/
+*.tmp
+.tmp-authweb-mock/
+
+# 本地数据
+*.db
+*.sqlite
+data/local/
+# 各服务目录下的本地运行时目录（真实后端联调的二进制、SQLite、种子脚本与日志）
+**/data/local/
+
+# 密钥与本地环境变量（只保留 .env.example 模板；.env.development/.env.production 仅含公开地址）
+**/.env
+**/.env.local
+**/.env.*.local
+**/resend.local.yaml
+*.key
+*.pem
+*.p12
+*.pfx
+**/gcp-service-account*.json
+**/service-account*.json
+chat-desktop/src-tauri/keys/updater.key

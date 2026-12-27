@@ -1,0 +1,20 @@
+# streamer · 默认配置（优先级最低，各环境 config.{env}.yaml 覆盖同名项）
+# 只放非敏感通用默认值；密钥只走环境变量
+
+app:
+  name: streamer
+dependencies:
+  redis_url: ${REDIS_URL}
+server:
+  addr: :8102
+
+log:
+  level: info
+  format: json
+streamer:
+  heartbeat_seconds: 15
+  buffer_size: 10000
+  max_events_per_run: 10000
+  replay_ttl_seconds: 1800
+  pending_confirm_timeout_seconds: 30
+  subscriber_queue_size: 256

@@ -1,0 +1,10 @@
+# gateway · test 环境覆盖配置（只写与 config.yaml 不同的项）
+# 加载优先级：环境变量 > 本文件 > config.yaml
+
+app:
+  env: test
+log:
+  level: info
+  format: json
+upstreams:
+  dialog_manager: http://dialog-manager:8103

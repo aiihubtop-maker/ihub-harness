@@ -1,0 +1,13 @@
+// 结构层尺寸常量：与 index.css 的颜色令牌分离，各自独立演进。
+
+$shell-sidebar-width: 16rem;
+$message-gap: 1rem;
+$message-pad-x: 1.25rem;
+$message-max-width: 52rem;
+
+:root {
+  --shell-sidebar-width: #{$shell-sidebar-width};
+  --message-gap: #{$message-gap};
+  --message-pad-x: #{$message-pad-x};
+  --message-max-width: #{$message-max-width};
+}
